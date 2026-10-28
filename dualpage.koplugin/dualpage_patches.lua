@@ -249,7 +249,8 @@ function ReaderPaging:onGotoPageRel(diff, no_page_turn)
     if diff == 1 then
         target = layout.pair[#layout.pair] + 1
     elseif diff == -1 then
-        target = layout.pair[1] - 1
+        -- First page of the previous pair, so the page number keeps stepping by pairs.
+        target = layout.pair[1] > 1 and dual:getPair(layout.pair[1] - 1)[1] or 0
     else
         target = self.current_page + diff
     end
@@ -269,6 +270,17 @@ function ReaderPaging:onGotoPageRel(diff, no_page_turn)
         view:PanningUpdate(end_x - va.x, math.max(0, pa.h - va.h) - va.y)
     end
     return true
+end
+
+-- Keep the current page on the first page of its pair, so the page number steps evenly.
+-- Only once our settings are read: until then we don't know whether the first page is a cover.
+local orig_gotoPage = ReaderPaging._gotoPage
+function ReaderPaging:_gotoPage(number, orig_mode)
+    local dual = number and activeDual(self)
+    if dual and dual.settings_read then
+        number = dual:getPair(number)[1]
+    end
+    return orig_gotoPage(self, number, orig_mode)
 end
 
 -- In-page positions (from links, ToC...) assume single page zoom: just go to the page.

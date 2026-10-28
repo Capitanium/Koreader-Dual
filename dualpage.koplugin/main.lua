@@ -26,6 +26,7 @@ local DualPage = WidgetContainer:extend({
     rtl = false,
     -- set in thumbnail subprocesses so page previews stay single pages
     suspended = false,
+    settings_read = false,
 })
 
 function DualPage:init()
@@ -70,6 +71,7 @@ function DualPage:onReadSettings(config)
     end
     self.cover = cover and true or false
     self.rtl = rtl and true or false
+    self.settings_read = true
     self:syncConfigurable()
 end
 
@@ -85,7 +87,21 @@ end
 function DualPage:onReaderReady()
     -- The first page was laid out before our settings were read.
     if self.ui.paging then
+        self:snapToPairStart()
         self.ui.view:recalculate()
+    end
+end
+
+-- Rotating to landscape may turn dual mode on.
+function DualPage:onSetDimensions()
+    self:snapToPairStart()
+end
+
+-- Move the current page to the first page of its pair (e.g. when opened on a right hand page).
+function DualPage:snapToPairStart()
+    local paging = self.ui.paging
+    if paging and paging.current_page > 0 and self:isActive() then
+        paging:_gotoPage(paging.current_page)
     end
 end
 
@@ -119,6 +135,7 @@ function DualPage:syncConfigurable()
 end
 
 function DualPage:refresh()
+    self:snapToPairStart()
     self.ui:handleEvent(Event:new("RedrawCurrentPage"))
 end
 
