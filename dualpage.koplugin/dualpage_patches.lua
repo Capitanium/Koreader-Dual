@@ -176,6 +176,18 @@ function ReaderView:getScreenPageArea(page)
     })
 end
 
+-- Going back from a link restores the previous view geometry (ReaderPaging:onRestoreBookLocation).
+-- If it was saved in single mode or with another zoom, it doesn't fit the spread: lay it out again.
+local orig_restoreViewContext = ReaderView.restoreViewContext
+function ReaderView:restoreViewContext(ctx)
+    local restored = orig_restoreViewContext(self, ctx)
+    local layout = restored and dualLayout(self)
+    if layout and (self.page_area.w ~= layout.w or self.page_area.h ~= layout.h) then
+        self:recalculate()
+    end
+    return restored
+end
+
 local orig_getCurrentPageList = ReaderView.getCurrentPageList
 function ReaderView:getCurrentPageList()
     local layout = dualLayout(self)
