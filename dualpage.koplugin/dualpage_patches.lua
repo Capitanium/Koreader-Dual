@@ -249,7 +249,8 @@ function ReaderPaging:onGotoPageRel(diff, no_page_turn)
     if diff == 1 then
         target = layout.pair[#layout.pair] + 1
     elseif diff == -1 then
-        target = layout.pair[1] - 1
+        -- First page of the previous pair, so the page number keeps stepping by pairs.
+        target = layout.pair[1] > 1 and dual:getPair(layout.pair[1] - 1)[1] or 0
     else
         target = self.current_page + diff
     end
