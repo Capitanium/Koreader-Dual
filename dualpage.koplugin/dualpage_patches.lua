@@ -272,6 +272,17 @@ function ReaderPaging:onGotoPageRel(diff, no_page_turn)
     return true
 end
 
+-- Keep the current page on the first page of its pair, so the page number steps evenly.
+-- Only once our settings are read: until then we don't know whether the first page is a cover.
+local orig_gotoPage = ReaderPaging._gotoPage
+function ReaderPaging:_gotoPage(number, orig_mode)
+    local dual = number and activeDual(self)
+    if dual and dual.settings_read then
+        number = dual:getPair(number)[1]
+    end
+    return orig_gotoPage(self, number, orig_mode)
+end
+
 -- In-page positions (from links, ToC...) assume single page zoom: just go to the page.
 local orig_onGotoPage = ReaderPaging.onGotoPage
 function ReaderPaging:onGotoPage(number, pos)
