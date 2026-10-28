@@ -78,7 +78,7 @@ function ReaderView:drawSinglePage(bb, x, y)
         return orig_drawSinglePage(self, bb, x, y)
     end
     local va = self.visible_area
-    for _, p in ipairs(layout.pages) do
+    for __, p in ipairs(layout.pages) do
         local shown = Geom:new({ x = p.x, y = 0, w = p.w, h = p.h }):intersect(va)
         if shown.w > 0 and shown.h > 0 then
             local rect = Geom:new({
@@ -113,7 +113,7 @@ function ReaderView:getSinglePagePosition(pos)
     local sx = pos.x - self.state.offset.x + self.visible_area.x
     local sy = pos.y - self.state.offset.y + self.visible_area.y
     local target = layout.pages[1]
-    for _, p in ipairs(layout.pages) do
+    for __, p in ipairs(layout.pages) do
         if sx >= p.x then
             target = p
         end
@@ -128,7 +128,7 @@ function ReaderView:getSinglePagePosition(pos)
 end
 
 local function findPage(layout, page)
-    for _, p in ipairs(layout.pages) do
+    for __, p in ipairs(layout.pages) do
         if p.page == page then
             return p
         end
@@ -270,7 +270,7 @@ end
 
 -- ReaderZooming: pinch/free zoom only make sense for a single page.
 
-for _, name in ipairs({ "onSpread", "onPinch", "onToggleFreeZoom" }) do
+for __, name in ipairs({ "onSpread", "onPinch", "onToggleFreeZoom" }) do
     local orig = ReaderZooming[name]
     ReaderZooming[name] = function(self, ...)
         if activeDual(self) then
@@ -292,7 +292,7 @@ function ReaderHinting:onHintPage()
     local next_page = layout.pair[#layout.pair] + 1
     if next_page <= self.document.info.number_of_pages then
         local avail_w, avail_h = dual:getAvailableSize()
-        for _, p in ipairs(dual:computeLayout(next_page, avail_w, avail_h).pages) do
+        for __, p in ipairs(dual:computeLayout(next_page, avail_w, avail_h).pages) do
             self.document:hintPage(p.page, p.zoom, self.view.state.rotation, self.view.state.gamma, self.view.state.saturation)
         end
     end
@@ -313,10 +313,10 @@ end
 -- Bottom menu: "Page Mode: single / dual" in the page view tab.
 
 local KoptOptions = require("ui/data/koptoptions")
-for _, tab in ipairs(KoptOptions) do
+for __, tab in ipairs(KoptOptions) do
     if tab.icon == "appbar.pageview" then
         local exists = false
-        for _, opt in ipairs(tab.options) do
+        for __, opt in ipairs(tab.options) do
             if opt.name == "page_mode" then
                 exists = true
             end
