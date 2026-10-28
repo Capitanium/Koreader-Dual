@@ -113,7 +113,11 @@ end
 
 function DualPage:syncConfigurable()
     if self.ui.paging and self.ui.document then
-        self.ui.document.configurable.page_mode = self:isEnabled() and 2 or 1
+        local mode = 1
+        if self:isEnabled() then
+            mode = self.cover and 3 or 2
+        end
+        self.ui.document.configurable.page_mode = mode
     end
 end
 
@@ -134,12 +138,15 @@ function DualPage:setEnabled(enabled)
     self:refresh()
 end
 
--- From the bottom menu toggle: 1 = single, 2 = dual
+-- From the bottom menu toggle: 1 = single, 2 = dual, 3 = dual with the first page alone (cover)
 function DualPage:onSetPageMode(mode)
     if not self.ui.paging then
         return
     end
-    self:setEnabled(mode == 2)
+    if mode == 2 or mode == 3 then
+        self.cover = mode == 3
+    end
+    self:setEnabled(mode == 2 or mode == 3)
     return true
 end
 
@@ -154,6 +161,7 @@ end
 
 function DualPage:onToggleDualPageCover()
     self.cover = not self.cover
+    self:syncConfigurable()
     self:refresh()
     return true
 end

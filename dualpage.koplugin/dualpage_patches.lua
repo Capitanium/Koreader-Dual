@@ -325,17 +325,18 @@ for __, tab in ipairs(KoptOptions) do
             table.insert(tab.options, 2, {
                 name = "page_mode",
                 name_text = _("Page Mode"),
-                toggle = { _("single"), _("dual") },
-                values = { 1, 2 },
+                toggle = { _("single"), _("dual"), _("dual cover") },
+                values = { 1, 2, 3 },
                 default_value = 2,
                 event = "SetPageMode",
-                args = { 1, 2 },
+                args = { 1, 2, 3 },
                 enabled_func = function(configurable)
                     return optionsutil.enableIfEquals(configurable, "text_wrap", 0)
                 end,
                 name_text_hold_callback = optionsutil.showValues,
                 help_text = _([[- 'single' shows one page at a time.
 - 'dual' shows two pages side by side when the device is in landscape.
+- 'dual cover' shows the first page alone and centered, then pairs pages 2-3, 4-5...
 
 In dual mode, Zoom to (page / content) and Fit (full / width / height) apply to the whole spread, and Page Crop works on both pages.]]),
             })

@@ -16,7 +16,8 @@ It is a stripped-down rewrite of comicreader.koplugin that keeps only the dual p
 
 ## Settings
 
-- Bottom menu → page view tab → **Page Mode: single / dual** (per book).
+- Bottom menu → page view tab → **Page Mode: single / dual / dual cover** (per book). 'dual cover' shows the
+  first page alone and centered, then pairs pages 2-3, 4-5...
 - Main menu → typeset tab → **Dual page mode**: on/off for this book, first page is cover,
   right to left (manga), and the default for new books (on).
 - Dispatcher/gesture actions: toggle dual page mode, toggle cover, toggle right to left.
