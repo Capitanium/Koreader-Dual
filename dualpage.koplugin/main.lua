@@ -57,13 +57,10 @@ function DualPage:onDispatcherRegisterActions()
 end
 
 function DualPage:onReadSettings(config)
-    -- Fall back on the settings of the old ComicReader plugin, if any.
+    -- Fall back on the cover/RTL settings of the old ComicReader plugin, if any. Its on/off flag
+    -- isn't migrated: it was saved in every book and turned off whenever the device was in portrait.
     local legacy = config:readSetting("paging") or {}
-    local enabled = config:readSetting("dualpage_enabled")
-    if enabled == nil then
-        enabled = legacy.dual_page_mode
-    end
-    self.doc_enabled = enabled
+    self.doc_enabled = config:readSetting("dualpage_enabled")
     local cover, rtl = config:readSetting("dualpage_cover"), config:readSetting("dualpage_rtl")
     if cover == nil then
         cover = legacy.dual_page_mode_first_page_is_cover
