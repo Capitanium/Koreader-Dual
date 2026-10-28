@@ -245,7 +245,7 @@ function DualPage:computeLayout(page, avail_w, avail_h)
 
     -- Spread width when its height is 1
     local unit_w = 0
-    for _, b in ipairs(boxes) do
+    for __, b in ipairs(boxes) do
         b.crop_h = (t1 - t0) * b.native.h
         unit_w = unit_w + b.box.w / b.crop_h
     end
@@ -283,7 +283,7 @@ function DualPage:computeLayout(page, avail_w, avail_h)
         pages[1], pages[2] = pages[2], pages[1]
     end
     local x = 0
-    for _, p in ipairs(pages) do
+    for __, p in ipairs(pages) do
         p.x = x
         x = x + p.w
     end
