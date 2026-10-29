@@ -265,10 +265,16 @@ function DualPage:computeLayout(page, avail_w, avail_h)
         t1 = math.max(t1, (box.y + box.h) / native.h)
     end
 
+    for __, b in ipairs(boxes) do
+        b.crop_h = (t1 - t0) * b.native.h
+    end
+    if crop and #boxes == 2 then
+        self:equalizeCropWidths(boxes)
+    end
+
     -- Spread width when its height is 1
     local unit_w = 0
     for __, b in ipairs(boxes) do
-        b.crop_h = (t1 - t0) * b.native.h
         unit_w = unit_w + b.box.w / b.crop_h
     end
     -- A lone page (cover, last page) keeps the size it would have next to a neighbour.
@@ -311,6 +317,38 @@ function DualPage:computeLayout(page, avail_w, avail_h)
     end
 
     return { pair = pair, pages = pages, w = x, h = h }
+end
+
+--[[
+Give both cropped pages the same width on screen, so the gutter is centered and the outer
+edges match, even when only one page has margin notes. The narrower crop is widened on its
+outer side (left side of the left page, right side of the right page), keeping the text
+blocks against the gutter. If the page edge is reached, the rest is taken on the inner side.
+--]]
+function DualPage:equalizeCropWidths(boxes)
+    -- Widths are compared at the shared display height, i.e. relative to crop_h.
+    local target = math.max(boxes[1].box.w / boxes[1].crop_h, boxes[2].box.w / boxes[2].crop_h)
+    for i, b in ipairs(boxes) do
+        local box, page_w = b.box, b.native.w
+        local extra = math.min(target * b.crop_h, page_w) - box.w
+        if extra > 0 then
+            -- First page in reading order is on the left, unless right to left.
+            local on_left = (i == 1) ~= self.rtl
+            local x0, x1 = box.x, box.x + box.w
+            if on_left then
+                x0 = x0 - extra
+                if x0 < 0 then
+                    x1, x0 = x1 - x0, 0
+                end
+            else
+                x1 = x1 + extra
+                if x1 > page_w then
+                    x0, x1 = x0 - (x1 - page_w), page_w
+                end
+            end
+            box.x, box.w = math.max(0, x0), math.min(page_w, x1) - math.max(0, x0)
+        end
+    end
 end
 
 function DualPage:addToMainMenu(menu_items)
